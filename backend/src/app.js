@@ -8,6 +8,7 @@ const { sendSuccess } = require('./utils/response');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 
 const authRoutes = require('./routes/authRoutes');
+const projectRoutes = require('./routes/projectRoutes');
 
 function createApp() {
   const app = express();
@@ -53,6 +54,7 @@ function createApp() {
   });
 
   app.use('/api/auth', authRoutes);
+  app.use('/api/projects', projectRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
