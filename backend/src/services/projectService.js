@@ -38,11 +38,21 @@ async function listUserProjects(userId) {
        p.updated_at,
        pm.role,
        u.name AS owner_name,
-       (SELECT COUNT(*)::int FROM project_members pm2 WHERE pm2.project_id = p.id) AS member_count,
-       (SELECT COUNT(*)::int FROM tasks t WHERE t.project_id = p.id) AS task_count
+       COALESCE(mc.member_count, 0) AS member_count,
+       COALESCE(tc.task_count, 0) AS task_count
      FROM project_members pm
      JOIN projects p ON p.id = pm.project_id
      JOIN users u ON u.id = p.owner_id
+     LEFT JOIN (
+       SELECT project_id, COUNT(*)::int AS member_count
+       FROM project_members
+       GROUP BY project_id
+     ) mc ON mc.project_id = p.id
+     LEFT JOIN (
+       SELECT project_id, COUNT(*)::int AS task_count
+       FROM tasks
+       GROUP BY project_id
+     ) tc ON tc.project_id = p.id
      WHERE pm.user_id = $1
      ORDER BY p.updated_at DESC, p.id DESC`,
     [userId]

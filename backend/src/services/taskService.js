@@ -63,9 +63,14 @@ async function getFormattedTaskById(projectId, taskId, client = null) {
        t.*,
        u.name AS assignee_name,
        u.email AS assignee_email,
-       (SELECT COUNT(*)::int FROM comments c WHERE c.task_id = t.id) AS comment_count
+       COALESCE(cc.comment_count, 0) AS comment_count
      FROM tasks t
      LEFT JOIN users u ON u.id = t.assignee_id
+     LEFT JOIN (
+       SELECT task_id, COUNT(*)::int AS comment_count
+       FROM comments
+       GROUP BY task_id
+     ) cc ON cc.task_id = t.id
      WHERE t.project_id = $1 AND t.id = $2`,
     [projectId, taskId]
   );
@@ -107,9 +112,14 @@ async function listTasks(projectId, filters = {}) {
        t.*,
        u.name AS assignee_name,
        u.email AS assignee_email,
-       (SELECT COUNT(*)::int FROM comments c WHERE c.task_id = t.id) AS comment_count
+       COALESCE(cc.comment_count, 0) AS comment_count
      FROM tasks t
      LEFT JOIN users u ON u.id = t.assignee_id
+     LEFT JOIN (
+       SELECT task_id, COUNT(*)::int AS comment_count
+       FROM comments
+       GROUP BY task_id
+     ) cc ON cc.task_id = t.id
      WHERE ${conditions.join(' AND ')}
      ORDER BY t.status ASC, t.position ASC, t.id ASC`,
     params
