@@ -16,6 +16,7 @@ const activityRoutes = require('./routes/activityRoutes');
 function createApp() {
   const app = express();
 
+  app.set('trust proxy', 1);
   app.use(helmet());
 
   const allowedOrigins = env.clientUrl
